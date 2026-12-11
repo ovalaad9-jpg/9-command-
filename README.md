@@ -15,7 +15,14 @@ tools/build-css.mjs       regenerates tailwind.css (needs the `tailwindcss` v4 p
 3. `npx tauri android build --debug --apk --target aarch64`
 
 ## Android releases
-Push a version tag such as `v0.1.0` to build a release-mode aarch64 APK. The workflow attaches `nine-command-center-aarch64.apk` to the matching GitHub Release and also uploads it as a workflow artifact. Builds from branches and manual runs continue to produce debug APK artifacts.
+Configure these GitHub Actions repository secrets before pushing a version tag:
+
+- `ANDROID_KEYSTORE_BASE64`: Base64-encoded release keystore.
+- `ANDROID_KEYSTORE_PASSWORD`: Keystore password.
+- `ANDROID_KEY_ALIAS`: Signing key alias.
+- `ANDROID_KEY_PASSWORD`: Signing key password.
+
+Keep the keystore and passwords private and back them up securely; releases signed with the same key can update one another. Then push a version tag such as `v0.1.1` to build and verify a release-mode aarch64 APK. The workflow attaches `nine-command-center-aarch64.apk` to the matching GitHub Release and also uploads it as a workflow artifact. Builds from branches and manual runs continue to produce debug APK artifacts.
 
 ## Notes
 - Fonts (Inter, Orbitron, JetBrains Mono) load from Google Fonts when online and fall back to system fonts offline. To make them fully offline, download the font files into `src/assets/` and replace the `@import` in `index.html` with `@font-face` rules.

@@ -1,6 +1,6 @@
 [package]
 name = "nine-command-center"
-version = "0.1.0"
+version = "0.1.1"
 description = "9 AI Command Center"
 authors = ["9"]
 edition = "2021"
