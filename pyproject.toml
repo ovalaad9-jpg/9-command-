@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nine-platos-key"
+version = "0.1.0"
+description = "Plato's Key and PRH cross-model alignment tools for 9 AI Command Center"
+requires-python = ">=3.10"
+dependencies = [
+    "torch==2.15.0",
+    "transformers==5.24.1",
+    "numpy==2.5.5",
+]
