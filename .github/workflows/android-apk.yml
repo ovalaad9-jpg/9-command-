@@ -3,7 +3,11 @@ name: Build Android APK (9 Command Center)
 on:
   push:
     branches: [ main, master ]
+    tags: [ 'v*' ]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build-android-apk:
@@ -50,12 +54,61 @@ jobs:
             npx tauri android init
           fi
 
-      - name: Build Debug APK (aarch64)
-        run: npx tauri android build --debug --apk --target aarch64
+      - name: Build APK (aarch64)
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            npx tauri android build --apk --target aarch64
+          else
+            npx tauri android build --debug --apk --target aarch64
+          fi
 
-      - name: Upload APK Artifact
+      - name: Stage APK
+        id: apk
+        shell: bash
+        run: |
+          apk_path="$(find gen/android/app/build/outputs/apk -type f -name '*.apk' -print -quit)"
+          if [[ -z "$apk_path" ]]; then
+            echo "No APK was produced." >&2
+            exit 1
+          fi
+          mkdir -p dist
+          cp "$apk_path" dist/nine-command-center-aarch64.apk
+          echo "path=dist/nine-command-center-aarch64.apk" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Debug APK Artifact
+        if: github.ref_type != 'tag'
         uses: actions/upload-artifact@v4
         with:
           name: nine-command-center-aarch64-debug-apk
-          path: gen/android/app/build/outputs/apk/**/*.apk
+          path: ${{ steps.apk.outputs.path }}
           if-no-files-found: error
+
+      - name: Upload Release APK Artifact
+        if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: nine-command-center-aarch64-release-apk
+          path: ${{ steps.apk.outputs.path }}
+          if-no-files-found: error
+
+  publish-release:
+    if: github.ref_type == 'tag'
+    needs: build-android-apk
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download Release APK
+        uses: actions/download-artifact@v4
+        with:
+          name: nine-command-center-aarch64-release-apk
+          path: dist
+
+      - name: Publish APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes
+          fi
+          gh release upload "$GITHUB_REF_NAME" dist/nine-command-center-aarch64.apk --repo "$GITHUB_REPOSITORY" --clobber

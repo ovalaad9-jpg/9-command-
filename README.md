@@ -14,6 +14,9 @@ tools/build-css.mjs       regenerates tailwind.css (needs the `tailwindcss` v4 p
 2. `npx tauri android init`
 3. `npx tauri android build --debug --apk --target aarch64`
 
+## Android releases
+Push a version tag such as `v0.1.0` to build a release-mode aarch64 APK. The workflow attaches `nine-command-center-aarch64.apk` to the matching GitHub Release and also uploads it as a workflow artifact. Builds from branches and manual runs continue to produce debug APK artifacts.
+
 ## Notes
 - Fonts (Inter, Orbitron, JetBrains Mono) load from Google Fonts when online and fall back to system fonts offline. To make them fully offline, download the font files into `src/assets/` and replace the `@import` in `index.html` with `@font-face` rules.
 - If you add or rename Tailwind classes, rebuild the CSS: `node tools/build-css.mjs src/index.html src/assets/tailwind.css` (the script's `@import` paths assume `tailwindcss` is at `/opt/npm-tools/node_modules/`; adjust `root` for your install).
