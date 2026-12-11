@@ -8,6 +8,11 @@ edition = "2021"
 [lib]
 name = "nine_command_center_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
+path = "lib.rs"
+
+[[bin]]
+name = "nine-command-center"
+path = "main.rs"
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }

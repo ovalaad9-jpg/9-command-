@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "identifier": "com.nine.commandcenter",
   "build": {
-    "frontendDist": "../src"
+    "frontendDist": "src"
   },
   "app": {
     "windows": [
@@ -20,6 +20,7 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all"
+    "targets": "all",
+    "icon": ["icons/icon.png"]
   }
 }
