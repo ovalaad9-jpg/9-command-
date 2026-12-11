@@ -48,6 +48,19 @@ jobs:
             npm install
           fi
 
+      - name: Validate release signing secrets
+        if: github.ref_type == 'tag'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [[ -z "$ANDROID_KEYSTORE_BASE64" || -z "$ANDROID_KEYSTORE_PASSWORD" || -z "$ANDROID_KEY_ALIAS" || -z "$ANDROID_KEY_PASSWORD" ]]; then
+            echo "Configure ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, and ANDROID_KEY_PASSWORD before building a release." >&2
+            exit 1
+          fi
+
       - name: Initialize Tauri Android (if needed)
         run: |
           if [ ! -d "gen/android" ]; then
@@ -74,6 +87,29 @@ jobs:
           mkdir -p dist
           cp "$apk_path" dist/nine-command-center-aarch64.apk
           echo "path=dist/nine-command-center-aarch64.apk" >> "$GITHUB_OUTPUT"
+
+      - name: Sign and verify release APK
+        if: github.ref_type == 'tag'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          keystore="$RUNNER_TEMP/android-release.jks"
+          signed_apk="$RUNNER_TEMP/nine-command-center-aarch64-signed.apk"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          apksigner="$ANDROID_HOME/build-tools/34.0.0/apksigner"
+          "$apksigner" sign \
+            --ks "$keystore" \
+            --ks-key-alias "$ANDROID_KEY_ALIAS" \
+            --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
+            --key-pass env:ANDROID_KEY_PASSWORD \
+            --out "$signed_apk" \
+            "${{ steps.apk.outputs.path }}"
+          "$apksigner" verify --verbose "$signed_apk"
+          cp "$signed_apk" "${{ steps.apk.outputs.path }}"
 
       - name: Upload Debug APK Artifact
         if: github.ref_type != 'tag'
