@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "identifier": "com.nine.commandcenter",
   "build": {
-    "frontendDist": "../src"
+    "frontendDist": "."
   },
   "app": {
     "windows": [
