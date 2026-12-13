@@ -1,11 +1,12 @@
 {
   "name": "nine-command-center",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "scripts": {
     "tauri": "tauri"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2.2.0"
+    "@tauri-apps/cli": "^2.2.0",
+    "tailwindcss": "^4.1.0"
   }
 }
