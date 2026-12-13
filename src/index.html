@@ -248,11 +248,15 @@
       z-index: 90;
       transform: translateX(-100%);
       transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      visibility: hidden;
+      pointer-events: none;
       display: flex;
       flex-direction: column;
     }
     #side-drawer.open {
       transform: translateX(0);
+      visibility: visible;
+      pointer-events: auto;
     }
   </style>
 </head>
@@ -262,7 +266,7 @@
 
   <!-- QUICK SETTINGS & WORKSPACE SIDE PANEL -->
   <div id="side-drawer-backdrop" onclick="toggleSideDrawer(false)"></div>
-  <aside id="side-drawer" aria-label="Quick Workspace Side Panel">
+  <aside id="side-drawer" aria-label="Quick Workspace Side Panel" aria-hidden="true">
     <!-- Top Mode Switcher: Chat, Code, Analysis, Research -->
     <div class="p-3 pb-2 space-y-2.5 border-b border-green-400/15">
       <div class="flex items-center justify-between">
@@ -363,7 +367,7 @@
   <header class="w-full border-b border-green-400/30 bg-[#070908]/95 px-3 py-2 flex flex-wrap items-center justify-between gap-2 z-20">
     <!-- Brand + Clock -->
     <div class="flex items-center gap-2.5 sm:gap-3">
-      <button id="btn-open-drawer" onclick="toggleSideDrawer(true)" class="btn-hud p-2 rounded-lg flex items-center justify-center" title="Open Quick Workspace & Mode Panel" aria-label="Open Quick Workspace Panel">
+      <button id="btn-open-drawer" onclick="toggleSideDrawer(true)" class="btn-hud p-2 rounded-lg flex items-center justify-center" title="Open Quick Workspace & Mode Panel" aria-label="Open Quick Workspace Panel" aria-expanded="false" aria-controls="side-drawer">
         <svg class="w-4 h-4 text-green-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       </button>
       <div class="relative w-10 h-10 rounded-full border-2 border-green-300 flex items-center justify-center bg-zinc-900/60 shadow-[0_0_15px_rgba(134,239,172,0.45)]">
@@ -386,6 +390,7 @@
     <!-- Navigation Tabs -->
     <nav class="flex items-center gap-1.5 flex-wrap" aria-label="Primary Navigation">
       <button data-tab="command" class="nav-tab active px-4 py-1.5 font-hud text-[11px] font-bold">COMMAND CENTER</button>
+      <button data-tab="chat" class="nav-tab px-4 py-1.5 font-hud text-[11px] font-bold">TALK TO 9</button>
       <button data-tab="agents" class="nav-tab px-4 py-1.5 font-hud text-[11px] font-bold">AI AGENTS <span id="nav-agent-count" class="ml-1 text-green-300">(4)</span></button>
       <button data-tab="android" class="nav-tab px-4 py-1.5 font-hud text-[11px] font-bold">ANDROID CONTROL</button>
       <button data-tab="settings" class="nav-tab px-4 py-1.5 font-hud text-[11px] font-bold">MAIN MENU</button>
@@ -740,6 +745,23 @@
       <div id="agents-swarm-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
     </section>
 
+    <!-- AI CHAT -->
+    <section id="tab-chat" class="hidden max-w-3xl mx-auto w-full h-full min-h-[65vh] flex flex-col gap-3">
+      <div class="hud-panel p-4 flex items-center justify-between gap-3">
+        <div>
+          <h2 class="font-hud text-base font-extrabold text-white glow-text">TALK TO 9</h2>
+          <p class="text-xs text-zinc-300/80">Add a Gemini or OpenAI key in Settings for live AI replies. Without a key, 9 uses local command responses.</p>
+        </div>
+        <button type="button" onclick="clearChatMessages()" class="btn-hud px-3 py-2 rounded text-xs shrink-0">New chat</button>
+      </div>
+      <div id="chat-messages" role="log" aria-live="polite" aria-label="Conversation with 9" class="hud-panel p-3 flex-1 min-h-[42vh] max-h-[62vh] overflow-y-auto space-y-3"></div>
+      <form onsubmit="sendChatMessage(event)" class="hud-panel p-2 flex items-center gap-2">
+        <input id="chat-input" type="text" autocomplete="off" placeholder="Message 9..." class="flex-1 min-w-0 bg-transparent text-sm text-white placeholder-zinc-400 px-2 py-2 focus:outline-none" />
+        <button id="chat-send" type="submit" class="px-4 py-2 rounded-full bg-green-400/25 hover:bg-green-300/40 border border-green-300/60 font-hud text-[10px] font-bold text-white cursor-pointer">SEND</button>
+      </form>
+      <p class="text-[10px] text-zinc-400 px-1">Voice input uses the device speech service when available. Otherwise, configure an OpenAI key for Whisper transcription; audio is sent to OpenAI.</p>
+    </section>
+
     <!-- TAB 3: ANDROID REMOTE CONTROL -->
     <section id="tab-android" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-3">
       <!-- Virtual Android Phone Screen -->
@@ -992,6 +1014,16 @@
               </div>
               <span class="text-zinc-400 text-base">›</span>
             </button>
+            <button onclick="openStartupSetup()" class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-[#111312] hover:bg-[#191d1b] border border-zinc-800/90 hover:border-green-300/40 text-left transition cursor-pointer">
+              <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-[#272b29] text-green-300 flex items-center justify-center shrink-0 border border-zinc-700">🔐</div>
+                <div>
+                  <div class="text-sm font-semibold text-white">Permissions &amp; setup</div>
+                  <div class="text-xs text-zinc-400">Review microphone access and AI key setup</div>
+                </div>
+              </div>
+              <span class="text-zinc-400 text-base">›</span>
+            </button>
           </div>
         </div>
 
@@ -1180,6 +1212,10 @@
             <option value="Claude Sonnet 4.5">Claude Sonnet 4.5</option>
             <option value="GPT-4o">OpenAI GPT-4o</option>
             <option value="Grok 3">Grok 3</option>
+            <option value="DeepSeek">DeepSeek</option>
+            <option value="NVIDIA">NVIDIA</option>
+            <option value="OpenRouter">OpenRouter</option>
+            <option value="Ollama">Ollama</option>
             <option value="Llama 3.3 Local">Llama 3.3 (On-Device)</option>
           </select>
         </div>
@@ -1238,16 +1274,108 @@
         { id: 'claude', name: 'Claude', status: 'Connected', color: '#a78bfa', placeholder: 'sk-ant-...' },
         { id: 'openai', name: 'OpenAI', status: 'Connected', color: '#34d399', placeholder: 'sk-proj-...' },
         { id: 'grok', name: 'Grok', status: 'Connected', color: '#fbbf24', placeholder: 'xai-...' },
+        { id: 'deepseek', name: 'DeepSeek', status: 'Connected', color: '#60a5fa', placeholder: 'sk-...' },
+        { id: 'nvidia', name: 'NVIDIA', status: 'Connected', color: '#84cc16', placeholder: 'nvapi-...' },
+        { id: 'openrouter', name: 'OpenRouter', status: 'Connected', color: '#fb923c', placeholder: 'sk-or-...' },
         { id: 'llama', name: 'Llama (Local)', status: 'Connected', color: '#60a5fa', placeholder: 'http://127.0.0.1:11434' }
       ]
     };
+    const conversationMessages = [
+      { role: 'assistant', text: 'Hi, I’m 9. Choose a provider in the workspace or ask me something below.' }
+    ];
 
     // --- API KEYS STATE ---
-    let apiKeysState = { gemini: '', claude: '', openai: '', grok: '', customUrl: 'https://openrouter.ai/api/v1', customKey: '' };
+    const startupSetupStorageKey = 'nine_startup_setup';
+    let startupMicRequestPending = false;
+
+    function openStartupSetup() {
+      document.getElementById('startup-setup-modal').classList.remove('hidden');
+    }
+
+    function closeStartupSetup(result) {
+      try {
+        localStorage.setItem(startupSetupStorageKey, result);
+      } catch (error) {
+        showToast('Could not save setup status on this device', 'error');
+      }
+      document.getElementById('startup-setup-modal').classList.add('hidden');
+    }
+
+    function finishStartupSetup() {
+      closeStartupSetup('done');
+    }
+
+    function skipStartupSetup() {
+      closeStartupSetup('skipped');
+      showToast('Setup skipped. Reopen it from Settings whenever you are ready.', 'info');
+    }
+
+    async function requestStartupMicrophonePermission() {
+      if (startupMicRequestPending) return;
+      const status = document.getElementById('startup-mic-status');
+      const button = document.getElementById('startup-mic-button');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        status.textContent = 'Microphone access is not available in this WebView. You can still use typed commands.';
+        return;
+      }
+
+      startupMicRequestPending = true;
+      button.disabled = true;
+      button.textContent = 'Waiting for Android permission…';
+      status.textContent = 'Waiting for your permission…';
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach(track => track.stop());
+        status.textContent = 'Microphone access granted. Tap the mic when you want to speak.';
+        showToast('Microphone access granted', 'success');
+      } catch (error) {
+        const denied = error.name === 'NotAllowedError' || error.name === 'SecurityError';
+        status.textContent = denied
+          ? 'Microphone access was not granted. Change it in Android app permissions and try again.'
+          : 'Could not request microphone access: ' + error.message;
+        showToast(status.textContent, 'error');
+      } finally {
+        startupMicRequestPending = false;
+        button.disabled = false;
+        button.textContent = 'Allow microphone';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      let setupStatus = '';
+      try {
+        setupStatus = localStorage.getItem(startupSetupStorageKey) || '';
+      } catch (error) {
+        showToast('Could not read setup status; setup remains available in Settings.', 'error');
+      }
+      if (!setupStatus) openStartupSetup();
+    });
+
+    let apiKeysState = {
+      gemini: '',
+      claude: '',
+      openai: '',
+      grok: '',
+      deepseek: '',
+      nvidia: '',
+      ollama: '',
+      ollamaUrl: 'http://127.0.0.1:11434/v1',
+      ollamaModel: 'llama3.2',
+      openrouterUrl: 'https://openrouter.ai/api/v1',
+      openrouterModel: 'openai/gpt-4o-mini',
+      customUrl: 'https://openrouter.ai/api/v1',
+      customKey: ''
+    };
     try {
       const savedKeys = localStorage.getItem('nine_api_keys');
-      if (savedKeys) apiKeysState = Object.assign(apiKeysState, JSON.parse(savedKeys));
-    } catch (e) {}
+      if (savedKeys) {
+        const saved = JSON.parse(savedKeys);
+        apiKeysState = Object.assign(apiKeysState, saved);
+        if (saved.customUrl && !saved.openrouterUrl) apiKeysState.openrouterUrl = saved.customUrl;
+      }
+    } catch (error) {
+      showToast('Saved API key settings could not be read. Re-enter the keys in Settings.', 'error');
+    }
 
     function openApiKeysModal(focusId) {
       document.getElementById('apikeys-modal').classList.remove('hidden');
@@ -1256,7 +1384,10 @@
         { id: 'gemini', label: 'Google Gemini API Key', ph: 'AIzaSy...' },
         { id: 'claude', label: 'Anthropic Claude API Key', ph: 'sk-ant-...' },
         { id: 'openai', label: 'OpenAI API Key', ph: 'sk-proj-...' },
-        { id: 'grok', label: 'xAI Grok API Key', ph: 'xai-...' }
+        { id: 'grok', label: 'xAI Grok API Key', ph: 'xai-...' },
+        { id: 'deepseek', label: 'DeepSeek API Key', ph: 'sk-...' },
+        { id: 'nvidia', label: 'NVIDIA API Key', ph: 'nvapi-...' },
+        { id: 'ollama', label: 'Ollama API Key (optional for local Ollama)', ph: 'Optional' }
       ];
       container.innerHTML = providers.map(p => `
         <div class="p-2.5 rounded-xl bg-[#111312] border ${focusId===p.id?'border-green-300':'border-zinc-800'} space-y-1">
@@ -1264,14 +1395,28 @@
             <label class="font-semibold text-white">${p.label}</label>
             <button type="button" onclick="const inp=document.getElementById('key-inp-${p.id}'); inp.type=inp.type==='password'?'text':'password'" class="text-green-300 text-[10px] cursor-pointer">Show/Hide</button>
           </div>
-          <input id="key-inp-${p.id}" type="password" value="${apiKeysState[p.id] || ''}" placeholder="${p.ph}" class="w-full bg-black border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs font-mono-hud text-white focus:outline-none focus:border-green-300" />
+          <input id="key-inp-${p.id}" type="password" autocomplete="off" placeholder="${p.ph}" class="w-full bg-black border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs font-mono-hud text-white focus:outline-none focus:border-green-300" />
         </div>
       `).join('') + `
         <div class="p-2.5 rounded-xl bg-[#111312] border border-zinc-800 space-y-1.5">
-          <label class="block font-semibold text-white text-[11px]">Custom / OpenRouter Endpoint &amp; Key</label>
-          <input id="key-inp-customUrl" type="text" value="${apiKeysState.customUrl || ''}" placeholder="https://openrouter.ai/api/v1" class="w-full bg-black border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs font-mono-hud text-zinc-200 focus:outline-none focus:border-green-300" />
-          <input id="key-inp-customKey" type="password" value="${apiKeysState.customKey || ''}" placeholder="sk-or-..." class="w-full bg-black border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs font-mono-hud text-white focus:outline-none focus:border-green-300" />
+          <label class="block font-semibold text-white text-[11px]">OpenRouter API Key</label>
+          <input id="key-inp-customKey" type="password" autocomplete="off" placeholder="sk-or-..." class="w-full bg-black border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs font-mono-hud text-white focus:outline-none focus:border-green-300" />
+          <label class="block font-semibold text-white text-[11px]">OpenRouter endpoint</label>
+          <input id="key-inp-openrouterUrl" type="url" placeholder="https://openrouter.ai/api/v1" class="w-full bg-black border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs font-mono-hud text-zinc-200 focus:outline-none focus:border-green-300" />
+          <label class="block font-semibold text-white text-[11px]">OpenRouter model</label>
+          <input id="key-inp-openrouterModel" type="text" placeholder="openai/gpt-4o-mini" class="w-full bg-black border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs font-mono-hud text-zinc-200 focus:outline-none focus:border-green-300" />
+          <label class="block font-semibold text-white text-[11px]">Ollama endpoint</label>
+          <input id="key-inp-ollamaUrl" type="url" placeholder="http://127.0.0.1:11434/v1" class="w-full bg-black border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs font-mono-hud text-zinc-200 focus:outline-none focus:border-green-300" />
+          <label class="block font-semibold text-white text-[11px]">Ollama model</label>
+          <input id="key-inp-ollamaModel" type="text" placeholder="llama3.2" class="w-full bg-black border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs font-mono-hud text-zinc-200 focus:outline-none focus:border-green-300" />
         </div>`;
+      providers.forEach(provider => {
+        document.getElementById('key-inp-' + provider.id).value = apiKeysState[provider.id] || '';
+      });
+      ['openrouterUrl', 'openrouterModel', 'ollamaUrl', 'ollamaModel', 'customKey'].forEach(key => {
+        const input = document.getElementById('key-inp-' + key);
+        if (input) input.value = apiKeysState[key] || '';
+      });
     }
 
     function closeApiKeysModal() {
@@ -1279,11 +1424,16 @@
     }
 
     function saveAllApiKeys() {
-      ['gemini', 'claude', 'openai', 'grok', 'customUrl', 'customKey'].forEach(k => {
+      ['gemini', 'claude', 'openai', 'grok', 'deepseek', 'nvidia', 'ollama', 'ollamaUrl', 'ollamaModel', 'openrouterUrl', 'openrouterModel', 'customKey'].forEach(k => {
         const el = document.getElementById('key-inp-' + k);
         if (el) apiKeysState[k] = el.value.trim();
       });
-      try { localStorage.setItem('nine_api_keys', JSON.stringify(apiKeysState)); } catch (e) {}
+      try {
+        localStorage.setItem('nine_api_keys', JSON.stringify(apiKeysState));
+      } catch (error) {
+        showToast('Could not save API keys on this device. Check available storage.', 'error');
+        return;
+      }
       closeApiKeysModal();
       renderAll();
       showToast('AI provider API keys saved locally', 'success');
@@ -1377,7 +1527,8 @@
 
       // LLMs
       document.getElementById('llm-list').innerHTML = state.llms.map(l => {
-        const hasKey = l.id === 'llama' || !!(apiKeysState[l.id] && apiKeysState[l.id].trim());
+        const key = l.id === 'openrouter' ? apiKeysState.customKey : apiKeysState[l.id];
+        const hasKey = l.id === 'llama' || !!(key && key.trim());
         const badge = l.id === 'llama' ? 'Local' : (hasKey ? 'Key Set' : 'Add Key');
         return `
         <div onclick="openApiKeysModal('${l.id}')" class="flex items-center justify-between px-2 py-1 rounded bg-zinc-900/40 hover:bg-zinc-800/80 border border-green-400/15 hover:border-green-300/45 cursor-pointer transition">
@@ -1416,7 +1567,7 @@
 
     // --- TABS ---
     function switchTab(tabName) {
-      ['command', 'agents', 'android', 'settings'].forEach(t => {
+      ['command', 'chat', 'agents', 'android', 'settings'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
       });
       document.querySelectorAll('.nav-tab').forEach(btn => {
@@ -1626,7 +1777,8 @@
       try {
         if (!apiKeysState.openai || !apiKeysState.openai.startsWith('sk-')) return null;
         const fd = new FormData();
-        fd.append('file', audioBlob, 'voice.webm');
+        const extension = audioBlob.type.includes('mp4') ? 'm4a' : 'webm';
+        fd.append('file', audioBlob, 'voice.' + extension);
         fd.append('model', 'whisper-1');
         const res = await fetch('https://api.openai.com/v1/audio/transcriptions', {
           method: 'POST',
@@ -1643,6 +1795,13 @@
 
     async function startLocalVadFallback() {
       const transcriptEl = document.getElementById('voice-transcript');
+      if (!apiKeysState.openai || !apiKeysState.openai.startsWith('sk-')) {
+        isListeningMic = false;
+        transcriptEl.textContent = 'This WebView needs an OpenAI API key for voice transcription. Add it in Settings or type below.';
+        showToast('Add an OpenAI API key to use voice input in this WebView', 'info');
+        document.getElementById('command-input').focus();
+        return;
+      }
       transcriptEl.textContent = 'Local mic active — speak now';
       isListeningMic = true;
       setPipelineState('LISTENING');
@@ -1657,6 +1816,8 @@
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) {
           stream.getTracks().forEach(t => t.stop());
+          isListeningMic = false;
+          transcriptEl.textContent = 'Audio capture is unavailable — type your command below.';
           return;
         }
         const ctx = new AudioCtx();
@@ -1670,11 +1831,21 @@
         let chunks = [];
         try {
           if (typeof MediaRecorder !== 'undefined') {
-            recorder = new MediaRecorder(stream);
+            const mimeType = typeof MediaRecorder.isTypeSupported === 'function'
+              ? ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find(type => MediaRecorder.isTypeSupported(type))
+              : '';
+            recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
             recorder.ondataavailable = ev => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
             recorder.start();
           }
         } catch (e) {}
+        if (!recorder) {
+          isListeningMic = false;
+          stream.getTracks().forEach(t => t.stop());
+          ctx.close().catch(() => {});
+          transcriptEl.textContent = 'Audio recording is unavailable in this WebView — type your command below.';
+          return;
+        }
 
         let heardSpeech = false;
         let speechStartAt = 0;
@@ -1723,10 +1894,17 @@
               turnDone = true;
               let spokenText = null;
               if (chunks.length > 0 && apiKeysState.openai) {
-                spokenText = await transcribeWithWhisper(new Blob(chunks, { type: 'audio/webm' }));
+                spokenText = await transcribeWithWhisper(new Blob(chunks, { type: recorder.mimeType || chunks[0].type || 'audio/webm' }));
               }
               chunks = [];
-              const cmd = spokenText || document.getElementById('command-input').value.trim() || 'Check Android status and sync active agents';
+              const typedText = document.getElementById('command-input').value.trim();
+              const cmd = spokenText || typedText;
+              if (!cmd) {
+                transcriptEl.textContent = 'Could not transcribe speech. Check your connection and OpenAI key, then try again.';
+                setPipelineState('LISTENING');
+                return;
+              }
+              if (typedText) document.getElementById('command-input').value = '';
               executeCommand(cmd);
             };
 
@@ -1755,7 +1933,11 @@
         loop();
       } catch (e) {
         isListeningMic = false;
-        transcriptEl.textContent = 'Ready — type your command below to talk to 9';
+        const message = e.name === 'NotAllowedError' || e.name === 'SecurityError'
+          ? 'Microphone permission was denied. Allow microphone access in Android settings, then try again.'
+          : 'Could not access the microphone: ' + e.message;
+        transcriptEl.textContent = message;
+        showToast(message, 'error');
         document.getElementById('command-input').focus();
       }
     }
@@ -1771,17 +1953,18 @@
         }
       } catch (e) {}
 
-      if (isListeningMic && activeRecognition) {
+      if (isListeningMic) {
         isListeningMic = false;
-        try { activeRecognition.stop(); } catch (e) {}
+        if (activeRecognition) {
+          try { activeRecognition.stop(); } catch (e) {}
+          activeRecognition = null;
+        }
         setPipelineState('LISTENING');
         return;
       }
 
       if (!SpeechRec) {
-        transcriptEl.textContent = 'SpeechRecognition unavailable here — type your command below.';
-        showToast('Mic speech-to-text not supported in this WebView; type below to talk to 9', 'info');
-        document.getElementById('command-input').focus();
+        startLocalVadFallback();
         return;
       }
 
@@ -1827,6 +2010,9 @@
 
         rec.onerror = (event) => {
           if (event.error === 'network' || event.error === 'service-not-allowed') {
+            activeRecognition = null;
+            isListeningMic = false;
+            try { rec.stop(); } catch (e) {}
             startLocalVadFallback();
             return;
           }
@@ -1845,10 +2031,12 @@
         };
 
         rec.onend = () => {
+          if (activeRecognition !== rec) return;
           if (!handledFinal && lastInterim) {
             const fallbackSpoken = lastInterim;
             lastInterim = '';
             isListeningMic = false;
+            activeRecognition = null;
             executeCommand(fallbackSpoken);
             return;
           }
@@ -1856,6 +2044,7 @@
             try { rec.start(); } catch (e) { isListeningMic = false; }
           } else {
             isListeningMic = false;
+            activeRecognition = null;
           }
         };
 
@@ -1878,44 +2067,142 @@
 
     async function fetchLiveAiReply(cmd) {
       const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), 4000) : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 30000) : null;
+      const selectedProvider = drawerState.activeProvider;
+      const fail = (provider, response) => {
+        if (response.ok) return false;
+        throw new Error(`${provider} request failed (${response.status})`);
+      };
+      const openAiCompatible = async (provider, baseUrl, key, model, headers = {}) => {
+        const endpoint = baseUrl.replace(/\/+$/, '').replace(/\/chat\/completions$/, '') + '/chat/completions';
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          signal: ctrl ? ctrl.signal : undefined,
+          headers: Object.assign({ 'Content-Type': 'application/json' }, key ? { Authorization: 'Bearer ' + key } : {}, headers),
+          body: JSON.stringify({
+            model,
+            messages: [
+              { role: 'system', content: 'You are 9, a concise Android AI assistant. Reply in 1-2 short sentences.' },
+              { role: 'user', content: cmd }
+            ]
+          })
+        });
+        fail(provider, response);
+        const data = await response.json();
+        return data?.choices?.[0]?.message?.content?.trim() || null;
+      };
       try {
-        if (apiKeysState.gemini && apiKeysState.gemini.startsWith('AIza')) {
+        if (selectedProvider === 'Gemini 2.5 Pro' && apiKeysState.gemini) {
           const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKeysState.gemini), {
             method: 'POST',
             signal: ctrl ? ctrl.signal : undefined,
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ contents: [{ parts: [{ text: 'You are 9, a concise Android Jarvis AI assistant leading a multi-agent swarm. Reply in 1-2 short spoken sentences to: ' + cmd }] }] })
           });
-          if (res.ok) {
-            const data = await res.json();
-            const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (txt) return txt.trim();
-          }
+          fail('Gemini', res);
+          const data = await res.json();
+          return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
         }
-        if (apiKeysState.openai && apiKeysState.openai.startsWith('sk-')) {
-          const res = await fetch('https://api.openai.com/v1/chat/completions', {
+        if (selectedProvider === 'Claude Sonnet 4.5' && apiKeysState.claude) {
+          const response = await fetch('https://api.anthropic.com/v1/messages', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKeysState.openai },
-            body: JSON.stringify({ model: 'gpt-4o-mini', messages: [{ role: 'system', content: 'You are 9, a concise Android Jarvis AI assistant. Reply in 1-2 short spoken sentences.' }, { role: 'user', content: cmd }] })
+            signal: ctrl ? ctrl.signal : undefined,
+            headers: {
+              'Content-Type': 'application/json',
+              'x-api-key': apiKeysState.claude,
+              'anthropic-version': '2023-06-01',
+              'anthropic-dangerous-direct-browser-access': 'true'
+            },
+            body: JSON.stringify({
+              model: 'claude-3-5-sonnet-latest',
+              max_tokens: 300,
+              system: 'You are 9, a concise Android AI assistant. Reply in 1-2 short sentences.',
+              messages: [{ role: 'user', content: cmd }]
+            })
           });
-          if (res.ok) {
-            const data = await res.json();
-            const txt = data?.choices?.[0]?.message?.content;
-            if (txt) return txt.trim();
-          }
+          fail('Claude', response);
+          const data = await response.json();
+          return data?.content?.find(part => part.type === 'text')?.text?.trim() || null;
         }
+        if (selectedProvider === 'OpenAI GPT-4o' && apiKeysState.openai)
+          return await openAiCompatible('OpenAI', 'https://api.openai.com/v1', apiKeysState.openai, 'gpt-4o');
+        if (selectedProvider === 'Grok 3' && apiKeysState.grok)
+          return await openAiCompatible('Grok', 'https://api.x.ai/v1', apiKeysState.grok, 'grok-3-mini');
+        if (selectedProvider === 'DeepSeek' && apiKeysState.deepseek)
+          return await openAiCompatible('DeepSeek', 'https://api.deepseek.com/v1', apiKeysState.deepseek, 'deepseek-chat');
+        if (selectedProvider === 'NVIDIA' && apiKeysState.nvidia)
+          return await openAiCompatible('NVIDIA', 'https://integrate.api.nvidia.com/v1', apiKeysState.nvidia, 'meta/llama-3.1-8b-instruct');
+        if (selectedProvider === 'OpenRouter' && apiKeysState.customKey)
+          return await openAiCompatible('OpenRouter', apiKeysState.openrouterUrl, apiKeysState.customKey, apiKeysState.openrouterModel || 'openai/gpt-4o-mini', {
+            'HTTP-Referer': 'https://github.com/ovalaad9-jpg/9-command-',
+            'X-Title': '9 Command Center'
+          });
+        if ((selectedProvider === 'Ollama' || selectedProvider === 'Llama 3.3 Local') && apiKeysState.ollamaUrl)
+          return await openAiCompatible('Ollama', apiKeysState.ollamaUrl, apiKeysState.ollama, apiKeysState.ollamaModel || 'llama3.2');
+
+        const providerName = selectedProvider || 'Selected provider';
+        showToast(`${providerName} API key is not configured. Add it in Settings → API Keys.`, 'info');
       } catch (err) {
-        logAdb('[ai-api] Fallback to local 9 router: ' + err.message);
+        const providerName = selectedProvider || 'AI provider';
+        logAdb(`[ai-api] ${providerName}: ${err.message}`);
+        showToast(`${providerName} request failed. Check the key, model, and network.`, 'error');
       } finally {
         if (timer) clearTimeout(timer);
       }
       return null;
     }
 
+    function renderChatMessages() {
+      const container = document.getElementById('chat-messages');
+      if (!container) return;
+      container.replaceChildren(...conversationMessages.map(message => {
+        const row = document.createElement('div');
+        row.className = message.role === 'user' ? 'flex justify-end' : 'flex justify-start';
+        const bubble = document.createElement('div');
+        bubble.className = message.role === 'user'
+          ? 'max-w-[88%] rounded-2xl rounded-br-sm bg-green-400/20 border border-green-300/30 px-3 py-2 text-sm text-white whitespace-pre-wrap break-words'
+          : 'max-w-[88%] rounded-2xl rounded-bl-sm bg-[#111613] border border-zinc-700 px-3 py-2 text-sm text-zinc-100 whitespace-pre-wrap break-words';
+        bubble.textContent = message.text;
+        row.appendChild(bubble);
+        return row;
+      }));
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function addChatMessage(role, text) {
+      conversationMessages.push({ role, text });
+      if (conversationMessages.length > 100) conversationMessages.splice(1, conversationMessages.length - 100);
+      renderChatMessages();
+    }
+
+    function clearChatMessages() {
+      conversationMessages.splice(0, conversationMessages.length,
+        { role: 'assistant', text: 'New chat started. What would you like help with?' });
+      renderChatMessages();
+    }
+
+    async function sendChatMessage(event) {
+      event.preventDefault();
+      const input = document.getElementById('chat-input');
+      const button = document.getElementById('chat-send');
+      const text = input.value.trim();
+      if (!text || button.disabled) return;
+      input.value = '';
+      button.disabled = true;
+      button.textContent = 'THINKING';
+      try {
+        await executeCommand(text);
+      } finally {
+        button.disabled = false;
+        button.textContent = 'SEND';
+        input.focus();
+      }
+    }
+
     async function executeCommand(cmd) {
       const transcriptEl = document.getElementById('voice-transcript');
       transcriptEl.textContent = `You: "${cmd}"`;
+      addChatMessage('user', cmd);
       setPipelineState('THINKING');
       logAdb(`[9-lead] Command received: "${cmd}"`);
 
@@ -1926,6 +2213,7 @@
 
       setPipelineState('EXECUTING');
       transcriptEl.textContent = `9: ${reply}`;
+      addChatMessage('assistant', reply);
       logAdb(`[9-lead] Response: ${reply}`);
       if (menuState.captureLogsOn) {
         menuState.requestLogs.unshift({
@@ -2205,12 +2493,23 @@
 
     function toggleSideDrawer(force) {
       drawerState.open = typeof force === 'boolean' ? force : !drawerState.open;
-      document.getElementById('side-drawer').classList.toggle('open', drawerState.open);
+      const drawer = document.getElementById('side-drawer');
+      drawer.classList.toggle('open', drawerState.open);
+      drawer.setAttribute('aria-hidden', String(!drawerState.open));
       document.getElementById('side-drawer-backdrop').classList.toggle('open', drawerState.open);
+      document.getElementById('btn-open-drawer').setAttribute('aria-expanded', String(drawerState.open));
+      document.body.classList.toggle('overflow-hidden', drawerState.open);
       if (drawerState.open) renderDrawerList();
     }
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && drawerState.open) {
+        toggleSideDrawer(false);
+        document.getElementById('btn-open-drawer').focus();
+      }
+    });
 
     function setDrawerMode(mode) {
+      if (!['code', 'chat', 'analysis', 'research'].includes(mode)) return;
       drawerState.mode = mode;
       const labels = {
         code: 'New Code chat',
@@ -2235,6 +2534,10 @@
           : 'drawer-mode-btn py-1.5 px-1 rounded-full text-zinc-200/75 hover:text-white cursor-pointer flex items-center justify-center gap-1';
       });
       renderDrawerList();
+      if (mode === 'chat') {
+        toggleSideDrawer(false);
+        switchTab('chat');
+      }
     }
 
 // --- OPERATION TIERS & ALWAYS-ACTIVE LISTENING/WATCHING ---
@@ -2417,7 +2720,13 @@
       });
       setDrawerListTab('chats');
       toggleSideDrawer(false);
-      executeCommand(`Start ${modeTitle} (${drawerState.activeProvider})`);
+      if (drawerState.mode === 'chat') {
+        switchTab('chat');
+        clearChatMessages();
+        document.getElementById('chat-input').focus();
+      } else {
+        executeCommand(`Start ${modeTitle} (${drawerState.activeProvider})`);
+      }
     }
 
     function deleteDrawerItem(id) {
@@ -2454,7 +2763,7 @@
       drawerState.providerMenuOpen = !drawerState.providerMenuOpen;
       const menu = document.getElementById('drawer-provider-menu');
       menu.classList.toggle('hidden', !drawerState.providerMenuOpen);
-      const opts = ['Gemini 2.5 Pro', 'Claude Sonnet 4.5', 'OpenAI GPT-4o', 'Grok 3', 'Llama 3.3 Local'];
+      const opts = ['Gemini 2.5 Pro', 'Claude Sonnet 4.5', 'OpenAI GPT-4o', 'Grok 3', 'DeepSeek', 'NVIDIA', 'OpenRouter', 'Ollama', 'Llama 3.3 Local'];
       document.getElementById('drawer-provider-options').innerHTML = opts.map(p => `
         <button onclick="selectDrawerProvider('${p}')" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between cursor-pointer ${drawerState.activeProvider === p ? 'bg-green-400/25 text-white border border-green-300/40' : 'text-zinc-200 hover:bg-green-400/10'}">
           <span>${p}</span>
@@ -3362,11 +3671,7 @@
           <div class="p-3.5 rounded-2xl bg-[#111312] border border-zinc-800 flex items-center justify-between">
             <div><div class="text-sm font-semibold text-white">Manage providers</div><div class="text-[11px] text-zinc-400">Add connections, sign in and choose models</div></div>
             <select onchange="selectDrawerProvider(this.value)" class="bg-black border border-green-300/40 rounded-lg px-2 py-1 text-white text-xs">
-              <option ${drawerState.activeProvider==='Gemini 2.5 Pro'?'selected':''}>Gemini 2.5 Pro</option>
-              <option ${drawerState.activeProvider==='Claude Sonnet 4.5'?'selected':''}>Claude Sonnet 4.5</option>
-              <option ${drawerState.activeProvider==='OpenAI GPT-4o'?'selected':''}>OpenAI GPT-4o</option>
-              <option ${drawerState.activeProvider==='Grok 3'?'selected':''}>Grok 3</option>
-              <option ${drawerState.activeProvider==='Llama 3.3 Local'?'selected':''}>Llama 3.3 Local</option>
+              ${['Gemini 2.5 Pro','Claude Sonnet 4.5','OpenAI GPT-4o','Grok 3','DeepSeek','NVIDIA','OpenRouter','Ollama','Llama 3.3 Local'].map(provider => `<option ${drawerState.activeProvider===provider?'selected':''}>${provider}</option>`).join('')}
             </select>
           </div>
           <div class="p-4 rounded-2xl bg-[#111312] border border-zinc-800 space-y-2.5">
@@ -4672,9 +4977,34 @@ score = platonic_metric.score(feats, metric="mutual_knn", topk=10, normalize=Tru
 
     // Init
     renderAll();
+    renderChatMessages();
     drawCore();
     drawWave();
   </script>
+  <!-- FIRST-RUN PERMISSIONS SETUP -->
+  <div id="startup-setup-modal" class="hidden fixed inset-0 z-[110] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="startup-setup-title">
+    <div class="hud-panel w-full max-w-md p-5 space-y-4 max-h-[88vh] overflow-y-auto">
+      <div class="hud-panel-title">
+        <span id="startup-setup-title">FIRST-TIME SETUP</span>
+      </div>
+      <p class="text-sm text-zinc-200">Choose what to enable. Microphone access is only requested when you tap the button below. You can skip setup and change this later in Settings.</p>
+      <div class="p-3 rounded-xl bg-[#111312] border border-zinc-800 space-y-2">
+        <div class="font-semibold text-white">Microphone access</div>
+        <p class="text-xs text-zinc-400">Needed only for voice input. Android will show its microphone permission prompt after you choose Allow microphone.</p>
+        <div id="startup-mic-status" class="text-xs text-zinc-300" role="status">Not requested</div>
+        <button id="startup-mic-button" type="button" onclick="requestStartupMicrophonePermission()" class="w-full py-2 rounded-full bg-green-400/20 border border-green-300/50 text-white font-semibold cursor-pointer">Allow microphone</button>
+      </div>
+      <div class="p-3 rounded-xl bg-[#111312] border border-zinc-800 space-y-2">
+        <div class="font-semibold text-white">Optional AI provider keys</div>
+        <p class="text-xs text-zinc-400">API keys are not Android permissions. Add them only in the app if you choose to use a provider. Never share keys in chat.</p>
+        <button type="button" onclick="openApiKeysModal()" class="w-full py-2 rounded-full border border-zinc-700 text-zinc-100 hover:border-green-300/50 cursor-pointer">Manage API keys</button>
+      </div>
+      <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2 border-t border-zinc-800">
+        <button type="button" onclick="skipStartupSetup()" class="btn-hud px-4 py-2 rounded-full text-xs">Skip for now</button>
+        <button type="button" onclick="finishStartupSetup()" class="px-4 py-2 rounded-full bg-[#e4f9eb] text-black font-semibold text-xs hover:bg-white cursor-pointer">Done</button>
+      </div>
+    </div>
+  </div>
   <!-- API KEYS MANAGER MODAL -->
   <div id="apikeys-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="hud-panel w-full max-w-md p-5 space-y-3 max-h-[88vh] overflow-y-auto">

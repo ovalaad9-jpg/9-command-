@@ -40,6 +40,9 @@ jobs:
         with:
           targets: aarch64-linux-android
 
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --locked
+
       - name: Install npm dependencies
         run: |
           if [ -f package-lock.json ]; then
@@ -65,6 +68,18 @@ jobs:
         run: |
           if [ ! -d "gen/android" ]; then
             npx tauri android init
+          fi
+
+      - name: Enable Android microphone permission
+        shell: bash
+        run: |
+          manifest="gen/android/app/src/main/AndroidManifest.xml"
+          if [[ ! -f "$manifest" ]]; then
+            echo "Android manifest not found: $manifest" >&2
+            exit 1
+          fi
+          if ! grep -q 'android.permission.RECORD_AUDIO' "$manifest"; then
+            sed -i '/<manifest[[:space:]>]/a\    <uses-permission android:name="android.permission.RECORD_AUDIO" />' "$manifest"
           fi
 
       - name: Build APK (aarch64)
